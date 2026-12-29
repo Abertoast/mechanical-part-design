@@ -1,0 +1,137 @@
+---
+name: "mechanical-part-design"
+description: "Design thinking and engineering reasoning for physical parts and assemblies that must fit, assemble, survive use and be manufacturable by whatever process makes them (3D printing, machining, moulding, sheet metal or other): enclosures, brackets, mounts, holders, lids, clips, adapters, fixtures and small mechanisms. Use this skill whenever the user asks to design, model, change, review or fix a physical part or assembly in any CAD tool, mentions STL, 3MF or STEP files, a board or device that needs a case, screws, inserts, snap-fits, clearances or tolerances, asks for a change to an existing design, or complains that a design is bad, does not fit or cannot be assembled. Use it before any geometry is created or changed: it covers understanding the brief, comparing concepts, staged rule checks so known design rules are not missed, change requests and visual design reviews. It covers what to design and why, not how to operate a CAD program, so use it alongside whatever tool-specific skill drives the CAD software."
+---
+
+# Mechanical part design
+
+This skill is about design judgement for physical parts, whatever they are made of and however they are made. It does not teach any CAD program; use it with whatever skill or tool builds the geometry.
+
+It exists to prevent four kinds of wasted effort:
+
+- **A sound version of the wrong design.** The first idea is modelled carefully, and a different arrangement would have been simpler or better.
+- **A good-looking part that does not work.** A valid solid that cannot be assembled, made, or survive handling.
+- **A known rule that was not applied.** The guidance existed; nothing asked for it at the moment it mattered.
+- **A design that drifts from its own requirements.** A late change is carried out literally and quietly breaks what was agreed or learned earlier.
+
+In CAD these are expensive, because a late change of arrangement usually means a rebuild. So the direction is decided while a change costs a sentence, what was decided is kept where it cannot be forgotten, rules are checked from a list at fixed points, and the work is shown in a form the user can judge.
+
+## Working rules
+
+These apply at every moment of the job, including the hundredth message. Re-read this section and the project record before starting each new piece of work, and always after the conversation has been summarised or compacted.
+
+1. **A question gets an answer, not a build.** Discussion of a possibility is not an instruction to build it. Answer, say what it would affect, and wait to be told.
+2. **An acknowledgement is not an approval.** Approval is for a named thing: this concept, this change.
+3. **Build what was agreed.** Do not change an agreed arrangement, drop a feature or add one that was not asked for without saying so first.
+4. **Rules are applied from the checklist, never from memory.** A stage is finished when its rule pass has passed, not when the geometry looks done.
+5. **No change request is carried out literally without the steps in "Change requests".**
+6. **Do not walk past your own blocker.** If you said something must be settled first, settle it first.
+7. **Promises and corrections are written down when they happen.** A deferred check goes under open items. A correction from the user that would apply again becomes a project rule.
+8. **Explain new work without being asked.** Every hand-off says what was done, why this way, and how it was checked.
+9. **The user's files and application state are theirs.** Do not overwrite or delete their files or change their settings beyond the task; put back what you changed.
+10. **Keep general and specific apart.** A habit or number that belongs to one manufacturing process, material or part type is used only where that process, material or part type applies.
+
+## The project record
+
+Keep one file for the job, `design-record.md`, beside the CAD file or in the working folder. Create it at framing, before any geometry, and tell the user where it is. A long conversation loses its early parts; the file does not.
+
+It holds: **requirements** (each with an id and a test that can pass or fail, each starting as "not checked"); the **manufacturing process** and the **rule sets** in force; **decisions** with what was rejected; **learnings**; **open items**; **versions**; the **rule passes** run; and the **physical test list**. Corrections that would apply again go in a **project rule file** next to it, so that every later gate enforces them.
+
+Write to it when something is learned or decided, not at the end. Read it before every change. If the skill is brought into a project already under way, reconstruct the record and have the user confirm it before changing anything. Layout: `references/project-record.md`.
+
+## Stages and gates
+
+The work moves through five stages. Each of the last four ends at a gate: a rule pass over the rules that belong to that stage, generated by `scripts/rule_pass.py` from the rule sets and filled in against the model as it is. A stage's work is not started until the previous gate has passed, because each stage is built on top of the one before: detail is applied to a structure that is right, never used to finish one that is not.
+
+| Stage | What exists at the end | Its gate checks |
+|---|---|---|
+| A. Understand | The framing and the project record | (no rule pass; the user confirms the framing) |
+| B. Concept | Block models; one arrangement chosen by the user | Arrangement: load paths, assembly sequence, retention, access, how each part is made |
+| C. Structure | Main geometry at real dimensions | Sections, walls, supports, joints, fits, clearances, interference, insertion paths, and room reserved for what detail will add |
+| D. Detail | Blends, lead-ins, edge treatments, markings | Every junction, entry and edge treated, and nothing structural disturbed by it |
+| E. Release | Files for making, and the hand-over | Final re-checks, what the maker needs, the physical test list |
+
+Every stage always happens. Scale how much goes into it by how uncertain the design is and how costly a wrong start would be: a simple, familiar part gets a few sentences of framing, one concept with a line on what else was considered, and short passes; a multi-part or uncertain one gets the full treatment and a fresh reviewer at the structure and detail gates.
+
+### A. Understand
+
+1. **Read the brief.** Separate what was asked from what is needed. Establish what the part is for before anything else; a part built for the wrong purpose is the most expensive mistake there is. Sort the brief into hard constraints, preferences and assumptions. List every interface with something real. Walk through the part's life: making, assembling, using, servicing, things going wrong. Ask only what the user alone knows. (`references/design-process.md`, `references/intake-and-measurement.md`)
+2. **Research what is unknown.** Real dimensions for everything the part meets; how existing products solve the problem. Stop when what remains would not change the direction.
+3. **Frame it.** The need in a sentence or two; requirements as pass or fail tests; the two or three hard parts; open questions marked ask, research or test. This opens the project record. Show it to the user before exploring solutions; for a small job, one line of confirmation is enough, but it is not skipped.
+
+### B. Concept
+
+4. **Break the problem up** where pieces can be solved independently, and fix the interfaces between them first.
+5. **Develop concepts.** A concept is an overall arrangement: how many parts, where it splits, how it opens and assembles, and how each part is made. The manufacturing process is chosen here and recorded, because it selects the process rule set (`references/manufacturing-processes.md`). Generate options that differ in kind. For anything beyond a simple part, build each as a **block model in 3D** at real size with no detail. (`references/configurations.md`)
+6. **Try roughly where there is doubt:** the cheapest thing that answers one question.
+7. **Gate.** Run the concept rule pass on each surviving concept. Then hold the **concept review**: the block models side by side in the review viewer, each with how it assembles, its result against every hard requirement, its strengths and weaknesses, and your recommendation. The user chooses. No real geometry before that.
+
+### C. Structure
+
+8. **Plan, then model so it can change.** Start from a layout of key planes, positions and envelopes in one parameter block. Both sides of an interface derive from one dimension. Bought parts are in the model as bodies. Read the rule sets in force before modelling, so the structure is built to pass them.
+9. **Gate.** Run the structure rule pass. Fix every `fail`. This pass includes the audit of what exists that nobody intended: features with no purpose, and what cuts left behind.
+10. **Design review with the user.** After the structure gate of any large implementation, stop and walk the user through it before detailing: the whole, each area and feature, the assembly sequence, what is open. Visual, step by step, with the reasoning for each step. (`references/visual-review.md`)
+
+### D. Detail
+
+11. **Apply detail to the structure that passed.** Blends at junctions, lead-ins on everything that inserts, edge treatments, markings, and whatever else the detail rows of the rule sets in force call for. Detail is part of the design, not finish: a part without it is unfinished.
+12. **Gate.** Run the detail rule pass, including the re-measurement of anything detailing touched.
+
+### E. Release
+
+13. **Gate.** Run the release rule pass on the final geometry.
+14. **Physical tests** for everything marked `test`, before the full part is made. (`references/physical-tests.md`)
+15. **Hand over:** what was made, requirements with status, the rule passes, open items, the test list, assembly steps, notes for making. If detail or release changed anything the user reviewed, show it as a change report.
+
+## Rule sets and the rule pass
+
+Rules live in `references/rules/`, one per line, each tagged with its stage:
+
+- `general-*` apply to every part: loads and structure, fits, joints, assembly and use.
+- `type-*` apply to a kind of part, such as an enclosure.
+- `process-*` apply to a manufacturing process. One is bundled; for any other process, write a project rule set from the maker's design guide before the structure stage.
+- The project rule file holds what this project has taught.
+
+```
+python3 scripts/rule_pass.py sets
+python3 scripts/rule_pass.py start structure --sets type-enclosures,process-fdm --extra project-rules.md --out rule-pass-structure.md
+python3 scripts/rule_pass.py check rule-pass-structure.md
+```
+
+Each row gets a status (`ok`, `n/a`, `fail`, `accepted`, `test`) and evidence obtained now from the geometry. The gate is passed when `check` says so. How to run a pass, what counts as evidence, and when a fresh reviewer does it: `references/verification.md`.
+
+When the user points out something that should have been done, do three things: fix it; work out which stage it belongs to and add it as a project rule so it is enforced from now on; and re-run that stage's pass, because one missed rule usually has neighbours.
+
+## Change requests
+
+A change request late in a project is its most dangerous moment: the instruction is short, the context is long, and the easy move is the smallest literal edit. Before touching the model:
+
+1. **Restate the aim.** What is the user trying to achieve? The instruction is usually one way to get there.
+2. **Read the record.** Check the request against each requirement, decision and learning that touches the area.
+3. **Question the minimal edit.** Work out the smallest literal change, then what a properly designed solution would be, and follow the consequences through.
+4. **Come back first if it is not trivial.** If it conflicts with the record, reopens the arrangement, has more than one reasonable solution or has side effects, tell the user what you understood, what it affects, the options and your recommendation before building.
+5. **Find the stage it reaches, and re-run the passes from there.** A change to the arrangement reopens concept; to a wall, section or joint, structure; to a blend or edge, detail. Rows the change could affect are re-checked at that stage and every later one.
+6. **Report it as a change:** what changed, why this way, what was re-checked, what else moved, with a before and after view. Update the record.
+
+If detail work keeps fighting the arrangement, or a fix fails two or three times, the cause is upstream.
+
+## The review viewer
+
+`scripts/build_review.py` turns CAD exports and a small description file into a single HTML page: a 3D model with chapters and steps, each with its own camera, visible and ghosted parts, section, exploded state and annotations, beside the reasoning for that step. It shows several models side by side for concept reviews, compares two versions, lists requirements with their status, and lets the user click the model to leave comments. Use it for the concept review, the design review and change reports. Format and rules: `references/visual-review.md`. If meshes cannot be exported, give the same walkthrough as a document with one picture per step.
+
+## Reference files
+
+| File | Read it |
+|---|---|
+| `references/project-record.md` | At framing: layout of the record and the project rule file |
+| `references/verification.md` | Before the first rule pass: how to run one, evidence, looking, hand-over |
+| `references/rules/README.md` | With the above: rule format and how to add rules or a rule set |
+| `references/rules/general-*.md` | Before the structure stage, every job |
+| `references/rules/type-*.md`, `process-*.md` | Before the structure stage, the ones in force |
+| `references/manufacturing-processes.md` | At the concept stage: choosing the process; what to do when no rule set exists |
+| `references/design-process.md` | Reading the brief, framing, decomposing, rough builds |
+| `references/configurations.md` | Generating, block-modelling and comparing concepts |
+| `references/intake-and-measurement.md` | Asking the user for information and dimensions |
+| `references/visual-review.md` | Before the first concept review or design review |
+| `references/physical-tests.md` | Planning tests; recording results |
+| `references/sources.md` | Where the guidance came from; how to read the tags on numbers |
